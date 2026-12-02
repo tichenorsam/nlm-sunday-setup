@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sunday Setup">
+<title>Sunday Setup SOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a booth checklist used on Sunday mornings
+   IDEA a run sheet taped inside the booth: stations in walking order, tick as you go
+   PICTURE the route through the building as a bold line of four stations that fills as steps are ticked
+   COLOUR white / near-black ink, 7000K cool blue leads, tally red marks the live and power-order steps
+   TYPE Archivo 800 + Atkinson Hyperlegible (readable in a dim booth)
+   LAYOUT title + route band across the top; one column of station checklists below; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101116);--ink:light-dark(#15161c,#eceef4);--mute:light-dark(#5b5f6b,#a3a8b5);--line:light-dark(#e2e4ea,#2a2d37);--panel:light-dark(#f4f6fb,#181a22);--blue:light-dark(#2556e8,#6f95ff);--red:light-dark(#d8261f,#ff5a52);--on:light-dark(#ffffff,#101116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}
+h2{font-size:22px}
+.lede{color:var(--mute);margin:10px 0 0;max-width:60ch}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.mode{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.mode button{font:inherit;font-weight:700;border:0;background:none;color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+.route{margin-top:28px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:12.5%;right:12.5%;top:21px;height:6px;background:var(--line);border-radius:3px}
+.route .fill{position:absolute;left:12.5%;top:21px;height:6px;background:var(--blue);border-radius:3px;width:0;transition:width .35s}
+.stop{position:relative;text-align:center;padding:0 4px;color:inherit;text-decoration:none}
+.dot{width:48px;height:48px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-family:Archivo,sans-serif;font-weight:800;font-size:18px;background:var(--bg);border:4px solid var(--line);position:relative;transition:background .3s,border-color .3s}
+.stop.part .dot{border-color:var(--blue)}
+.stop.done .dot{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.stop b{display:block;margin-top:8px;font-size:15px;line-height:1.2}
+.stop small{display:block;color:var(--mute);font-size:13px;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.count{font-weight:700}
+.count span{color:var(--blue)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 16px;border-radius:10px;cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--blue)}
+.btn:focus-visible,.mode button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.station{border-top:1px solid var(--line);padding-top:28px;margin-top:28px;scroll-margin-top:16px}
+.shead{display:flex;gap:14px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.where{color:var(--mute);margin:4px 0 0}
+.prog{font-weight:700;color:var(--mute);white-space:nowrap}
+ol{list-style:none;padding:0;margin:16px 0 0}
+li label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 12px;border-radius:10px;cursor:pointer;align-items:start}
+li label:hover{background:var(--panel)}
+input[type=checkbox]{appearance:none;width:24px;height:24px;border:2px solid var(--mute);border-radius:6px;margin:2px 0 0;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+input[type=checkbox]:checked{background:var(--blue);border-color:var(--blue)}
+input[type=checkbox]:checked::after{content:"";width:7px;height:12px;border:solid var(--on);border-width:0 3px 3px 0;transform:translate(0,-1px) rotate(45deg)}
+li.checked .txt{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.txt b{font-weight:700}
+.note{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.flag{display:inline-block;font-size:13px;font-weight:700;color:var(--red);border:1px solid currentColor;border-radius:6px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.map{margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.map table{width:100%;border-collapse:collapse;font-size:15px}
+.map th,.map td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.map tr:last-child td{border-bottom:0}
+.map th{background:var(--panel);font-weight:700}
+.map td:first-child{font-family:Archivo,sans-serif;font-weight:800;width:4em}
+.rule{background:color-mix(in srgb,var(--red) 10%,var(--bg));border-left:4px solid var(--red);padding:12px 14px;border-radius:8px;margin-top:14px}
+.ts{margin-top:18px;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:14px 16px}
+.ts h3{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:17px;margin:0;letter-spacing:-.01em}
+.fix{margin-top:10px}
+.sym{font-weight:700;margin:0}
+.ts ol.steps{list-style:decimal;padding-left:22px;margin:6px 0 0}
+.ts ol.steps li{margin:4px 0}
+.none{color:var(--mute);margin:6px 0 0;font-size:15px}
+.open{background:var(--panel);border-radius:12px;padding:18px 20px;margin-top:36px}
+.open ul{margin:8px 0 0;padding-left:20px}
+.open li{margin:6px 0}
+textarea{width:100%;min-height:220px;font:14px/1.5 ui-monospace,Menlo,monospace;margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.foot{color:var(--mute);font-size:14px;margin-top:28px}
+@media(max-width:600px){.stop b{font-size:13px}.stop small{display:none}.dot{width:40px;height:40px;font-size:16px}.route::before,.route .fill{top:17px}}
+@media(prefers-reduced-motion:reduce){.route .fill,.dot{transition:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Sunday Setup SOP</h1>
+      <p class="lede">New Life Ministries, Endicott. Walk the building in this order and tick each step. Taken from the voice memo "Church set up so audio part 1" (17 Nov 2026).</p>
+    </div>
+    <div class="mode" role="group" aria-label="Checklist">
+      <button id="m-setup" aria-pressed="true">Setup</button>
+      <button id="m-down" aria-pressed="false">Shutdown</button>
+    </div>
+  </div>
+
+  <nav class="route" id="route" aria-label="Stations"><div class="fill" id="fill"></div></nav>
+
+  <div class="bar">
+    <div class="count" id="count"></div>
+    <div class="actions">
+      <button class="btn" id="copy">Copy as note</button>
+      <button class="btn" id="reset">Reset ticks</button>
+    </div>
+  </div>
+  <textarea id="plain" hidden readonly aria-label="Checklist as plain text"></textarea>
+
+  <div id="list"></div>
+
+  <p class="foot">This page includes the lighting computer password, so share it only with the tech team. Ticks are saved on this device only.</p>
+</div></div>
+
+<script>
+{
+const SETUP=[
+ {id:"light",name:"Lighting booth",short:"Right side",where:"Right side of the sanctuary, up in the lighting booth.",steps:[
+  ["Turn on the <b>Mac mini</b>","Power button is on the back, right side."],
+  ["While it boots, flip <b>Stage Lights, Main Power</b> up to on","On the back left wall, behind the computer setup."],
+  ["Turn on <b>wall light switches 1 to 5</b>",""],
+  ["Log in to the Mac mini","Password: <b>Light</b>"],
+  ["Open <b>LightKey</b>",""],
+  ["Press <b>Authenticate</b>",""],
+  ["Set the <b>Philips Hue</b> to <b>7000 K</b>",""],
+  ["Pick the light look, usually <b>Song</b> or <b>Pastor Message</b>",""]]},
+ {id:"nest",name:"Bird's nest",short:"Upstairs",where:"Upstairs, the livestream position.",steps:[
+  ["Switch on the <b>power rack</b>","On the floor, middle, under the desk."],
+  ["Turn on the <b>livestream computer</b>",""],
+  ["Open <b>OBS</b>. At \"Plug-ins reloaded\" click <b>OK</b>",""],
+  ["Open <b>Studio One</b>. At \"MIDI configuration has changed, reconnect external devices?\" click <b>No</b>",""],
+  ["Open <b>Google Chrome</b> and pick the <b>New Life Endicott</b> profile",""],
+  ["In OBS click <b>Start Streaming</b>",""],
+  ["Carry on with the <b>Livestream Setup SOP</b> kept at that computer",""]]},
+ {id:"foh",name:"FOH booth",short:"Front of house",where:"Downstairs, the front-of-house sound booth.",steps:[
+  ["Turn on the soundboard, the <b>Behringer WING</b>",""],
+  ["Wake the <b>ProPresenter computer</b> (middle)",""],
+  ["Wake the <b>ATEM computer</b> (left)",""],
+  ["Open <b>ProPresenter</b> and make sure the <b>Sunday</b> library is selected","It should already be open."],
+  ["On the ATEM computer open <b>ATEM Software Control</b> (Television Studio HD)",""],
+  ["<b>File &gt; Restore</b>, choose <b>New Life 2026 0403</b>, then <b>Restore</b> on the pop-up","Saved 3 Apr 2026, 4:45 pm. All ATEM settings are then loaded."]]},
+ {id:"boh",name:"Back of house",short:"Amp power",where:"Back of house, where the mixer and amp power switches live.",map:1,steps:[
+  ["Turn on <b>3 and 4</b> (Rack 1 and Rack 2) together",""],
+  ["Wait until the <b>WING Compact backstage</b> has turned on",""],
+  ["Then turn on <b>1 and 2</b> (FOH tops and FOH subs)","Speakers always last on."]]}
+];
+const DOWN=[
+ {id:"boh",name:"Back of house",short:"Amp power",where:"Speakers off first, racks last.",map:1,steps:[
+  ["Turn off <b>1 and 2</b> (FOH tops and FOH subs) first",""],
+  ["Then turn off <b>3 and 4</b> (Rack 1 and Rack 2)",""]]},
+ {id:"light",name:"Lighting booth",short:"Not recorded",where:"Coming in the shutdown recording.",steps:[]},
+ {id:"nest",name:"Bird's nest",short:"Not recorded",where:"Coming in the shutdown recording.",steps:[]},
+ {id:"foh",name:"FOH booth",short:"Not recorded",where:"Coming in the shutdown recording.",steps:[]}
+];
+const TS={
+ light:[["Philips Hue lights aren't changing or the Hue shows not connected",["Set the lighting computer's Wi-Fi to <b>Personis</b>.","On the bridge reconnect prompt, click <b>Try Again</b>. The Hue should connect."]]],
+ nest:[["No ProPresenter audio (usually the <b>Behringer S32</b> up here isn't connected)",["Turn the S32 off, then back on.","Unplug the Ethernet cable from the back of the S32 and plug it back in. That usually fixes it."]]],
+ foh:[["ProPresenter isn't showing in the ATEM",["On the ProPresenter computer, right-click ProPresenter and choose <b>Quit</b>.","Reopen ProPresenter. It will show up in the ATEM."]]],
+ boh:[]
+};
+const tsHTML=id=>{const t=TS[id]||[];return `<div class="ts"><h3>Troubleshooting</h3>${t.length?t.map(([p,f])=>`<div class="fix"><p class="sym">${p}</p><ol class="steps">${f.map(x=>`<li>${x}</li>`).join("")}</ol></div>`).join(""):'<p class="none">No fixes recorded yet.</p>'}</div>`};
+const MAP='<div class="map"><table><thead><tr><th>Switch</th><th>Feeds</th></tr></thead><tbody><tr><td>1</td><td>FOH tops</td></tr><tr><td>2</td><td>FOH subs</td></tr><tr><td>3</td><td>Rack 1</td></tr><tr><td>4</td><td>Rack 2</td></tr></tbody></table></div><p class="rule"><b>Power order:</b> racks on first, speakers last. Shutting down, speakers off first, racks last.</p>';
+let mode="setup",ticks={};
+try{ticks=JSON.parse(localStorage.getItem("nl-sop-ticks")||"{}")}catch(e){ticks={}}
+const save=()=>{try{localStorage.setItem("nl-sop-ticks",JSON.stringify(ticks))}catch(e){}};
+const data=()=>mode==="setup"?SETUP:DOWN;
+const key=(s,i)=>mode+":"+s.id+":"+i;
+const strip=h=>h.replace(/<[^>]+>/g,"").replace(/&gt;/g,">");
+function render(){
+  const D=data();
+  document.getElementById("list").innerHTML=D.map((s,n)=>`<section class="station" id="st-${s.id}">
+    <div class="shead"><h2>${n+1}. ${s.name}</h2><span class="prog" data-p="${s.id}"></span></div>
+    <p class="where">${s.where}</p>${s.map?MAP:""}
+    <ol>${s.steps.map((t,i)=>`<li class="${ticks[key(s,i)]?"checked":""}"><label><input type="checkbox" id="c-${mode}-${s.id}-${i}" data-k="${key(s,i)}" ${ticks[key(s,i)]?"checked":""}><span class="txt">${t[0]}${t[2]?'<span class="flag">confirm</span>':""}${t[1]?`<span class="note">${t[1]}</span>`:""}</span></label></li>`).join("")}</ol>${tsHTML(s.id)}
+  </section>`).join("");
+  update();
+}
+function update(){
+  const D=data();let all=0,done=0,reach=0;
+  const stops=D.map((s,n)=>{const t=s.steps.length,d=s.steps.filter((_,i)=>ticks[key(s,i)]).length;all+=t;done+=d;
+    const st=t&&d===t?"done":d?"part":"";if(t&&d===t&&reach===n)reach=n+1;
+    const p=document.querySelector(`[data-p="${s.id}"]`);if(p)p.textContent=t?`${d} of ${t}`:"";
+    return `<a class="stop ${st}" href="#st-${s.id}"><span class="dot">${t&&d===t?"✓":n+1}</span><b>${s.name}</b><small>${s.short}</small></a>`}).join("");
+  const r=document.getElementById("route");r.innerHTML='<div class="fill" id="fill"></div>'+stops;
+  document.getElementById("fill").style.width=(Math.min(reach,D.length-1)/(D.length-1)*75)+"%";
+  document.getElementById("count").innerHTML=`<span>${done}</span> of ${all} steps done`;
+}
+document.getElementById("list").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;
+  if(e.target.checked)ticks[k]=1;else delete ticks[k];e.target.closest("li").classList.toggle("checked",e.target.checked);save();update()});
+function setMode(m){mode=m;document.getElementById("m-setup").setAttribute("aria-pressed",m==="setup");document.getElementById("m-down").setAttribute("aria-pressed",m==="down");document.getElementById("plain").hidden=true;render()}
+document.getElementById("m-setup").onclick=()=>setMode("setup");
+document.getElementById("m-down").onclick=()=>setMode("down");
+document.getElementById("reset").onclick=()=>{Object.keys(ticks).filter(k=>k.startsWith(mode+":")).forEach(k=>delete ticks[k]);save();render()};
+document.getElementById("copy").onclick=async e=>{
+  const D=data();
+  const txt=`New Life Sunday ${mode==="setup"?"Setup":"Shutdown"} Checklist\n\n`+D.filter(s=>s.steps.length).map((s,n)=>`${n+1}. ${s.name.toUpperCase()}\n`+(s.map?"Switches: 1 FOH tops, 2 FOH subs, 3 Rack 1, 4 Rack 2\n":"")+s.steps.map(t=>`[ ] ${strip(t[0])}${t[1]?" ("+strip(t[1])+")":""}`).join("\n")+((TS[s.id]||[]).length?"\nTroubleshooting:\n"+TS[s.id].map(([p,f])=>`- ${strip(p)}: `+f.map(strip).join(" ")).join("\n"):"")).join("\n\n");
+  const ta=document.getElementById("plain");ta.value=txt;
+  try{await navigator.clipboard.writeText(txt);e.target.textContent="Copied";setTimeout(()=>e.target.textContent="Copy as note",1800)}
+  catch(err){ta.hidden=false;ta.select();e.target.textContent="Select and copy below"}
+};
+render();
+}
+</script>
+</body>
+</html>
